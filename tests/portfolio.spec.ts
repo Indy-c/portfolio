@@ -1,0 +1,149 @@
+import { test, expect } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { projects } from "../content/projects";
+import { profile } from "../lib/portfolio";
+
+test("links, contact and keyboard-accessible stack", async ({ page, context }) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(profile.name);
+  await expect(page.getByRole("link", { name: "GitHub" }).first()).toHaveAttribute(
+    "href",
+    profile.github,
+  );
+  await expect(page.getByRole("link", { name: "Email me" })).toHaveAttribute(
+    "href",
+    "mailto:" + profile.email,
+  );
+  await page.getByRole("link", { name: "Stack", exact: true }).click();
+  for (const [label, slug] of [
+    ["Frontend", "cash-flow-copilot"],
+    ["Database", "lost-and-found"],
+    ["Backend", "studypilot"],
+  ]) {
+    await page.getByRole("button", { name: new RegExp(label) }).press("Enter");
+    await expect(page.locator("#layer-info a")).toHaveAttribute("href", "/projects/" + slug);
+  }
+  await page
+    .locator(".layer-illustration g")
+    .first()
+    .click({ position: { x: 170, y: 127 } });
+  await expect(page.locator("#layer-info h3")).toHaveText("Infrastructure");
+  await context.grantPermissions(["clipboard-write", "clipboard-read"]);
+  await page.getByRole("button", { name: "Copy email address" }).click();
+  await expect(page.getByText("Email copied")).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toEqual(profile.email);
+  await page.getByRole("link", { name: "Back to top" }).click();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("wrong answer, retry, inspect both payloads and reset", async ({ page }) => {
+  await page.goto("/#playground");
+  const submit = page.getByRole("button", { name: "Submit answer" });
+  await expect(submit).toBeDisabled();
+  await page.getByLabel("INNER JOIN", { exact: true }).check();
+  await submit.click();
+  const trace = page.locator(".trace pre");
+  await expect(trace).toContainText('"needs_review": true');
+  await page.getByRole("button", { name: "Retry concept" }).click();
+  await page.getByLabel("LEFT JOIN submissions").check();
+  await submit.click();
+  await expect(trace).toContainText('"needs_review": false');
+  await expect(page.locator(".history button")).toHaveCount(2);
+  await page.locator(".history button").first().click();
+  await expect(trace).toContainText('"quiz_id": 41');
+  await page.getByRole("button", { name: "request", exact: true }).click();
+  await expect(trace).toContainText('"selected_choice_index": 0');
+  await page.getByRole("button", { name: "Start over" }).click();
+  await expect(page.locator(".history button")).toHaveCount(0);
+  await expect(submit).toBeDisabled();
+});
+
+test("all published projects are navigable, accessible and in the sitemap", async ({
+  page,
+  request,
+}) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  for (const [i, project] of projects.entries()) {
+    await page.goto("/");
+    await page.getByRole("link", { name: "View " + project.name + " case study" }).click();
+    await expect(page).toHaveURL(/\/projects\//);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(project.name);
+    await expect(page).toHaveTitle(new RegExp("Min Maw Oo"));
+    await expect(page.locator(".architecture li")).toHaveCount(project.flow.length);
+    if (project.repo)
+      await expect(page.getByRole("link", { name: "Repository" })).toHaveAttribute(
+        "href",
+        project.repo,
+      );
+    await expect(page.locator("footer a")).toHaveAttribute(
+      "href",
+      "/projects/" + projects[(i + 1) % projects.length].slug,
+    );
+    expect(sitemap).toContain("/projects/" + project.slug);
+    const result = await new AxeBuilder({ page })
+      .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+      .analyze();
+    expect(result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
+  }
+});
+
+test("responsive layout, reduced motion, mobile menu and accessibility", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("canvas")).toHaveCount(0);
+  for (const width of [320, 390, 768, 1024, 1440, 1920]) {
+    await page.setViewportSize({ width, height: width === 768 ? 1024 : 844 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      width,
+    );
+    if (width === 390 || width === 1440) {
+      const result = await new AxeBuilder({ page })
+        .withTags(["wcag2a", "wcag2aa", "wcag21aa"])
+        .analyze();
+      expect(result.violations.map((v) => [v.id, v.nodes.map((n) => n.target)])).toEqual([]);
+    }
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  const open = page.getByRole("button", { name: "Open navigation" });
+  await open.click();
+  await page.keyboard.press("Escape");
+  await expect(open).toBeFocused();
+  await open.click();
+  await page.getByRole("link", { name: "Playground" }).click();
+  await expect(open).toHaveAttribute("aria-expanded", "false");
+  await expect(page).toHaveURL(/#playground/);
+  await expect(page.locator("#playground h2")).toBeInViewport();
+});
+
+test("WebGL scene loads, rotates and pauses", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const view = page.getByRole("button", { name: "Explore in 3D" });
+  await expect(view).toBeVisible({ timeout: 15000 });
+  await view.click();
+  await expect(page.getByText("Drag to rotate")).toBeVisible();
+  await page.mouse.move(1000, 400);
+  await page.mouse.down();
+  await page.mouse.move(1190, 450, { steps: 5 });
+  await page.mouse.up();
+  await page.getByRole("button", { name: "Pause animation" }).click();
+  await page.getByRole("button", { name: "Play animation" }).click();
+  await page.getByRole("button", { name: "Cinematic view" }).click();
+  await expect(view).toBeVisible();
+  expect(errors).toEqual([]);
+});
+
+test("no WebGL still shows a usable introduction", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    HTMLCanvasElement.prototype.getContext = () => null;
+  });
+  await page.goto("/");
+  await expect(page.locator("#home .poster")).toBeVisible();
+  await expect(page.locator("canvas")).toHaveCount(0);
+  await page.getByRole("link", { name: "View my work" }).click();
+  await expect(page.locator("#projects h2")).toBeInViewport();
+});

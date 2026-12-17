@@ -1,0 +1,77 @@
+export const profile = {
+  name: "Min Maw Oo",
+  title: "Full-Stack Developer",
+  tagline: "I build the systems behind intelligent digital experiences.",
+  availability: "Available for internships",
+  github: "https://github.com/Indy-c",
+  email: "minmawoo1324@gmail.com",
+  about:
+    "I’m Min Maw Oo, a Computer Science student from Myanmar studying at Rangsit University in Thailand. After earning a UK HND in Computing, I found my way into backend development through APIs, databases and the business rules that connect them.",
+  focus:
+    "Today I’m bringing that experience to the frontend with React and TypeScript. I’m looking for an internship where I can work on a feature from its first database query to the moment someone uses it.",
+};
+
+export const nav = [
+  ["home", "Home"],
+  ["about", "About"],
+  ["stack", "Stack"],
+  ["projects", "Projects"],
+  ["playground", "Playground"],
+] as const;
+
+export const artist = {
+  title: "Artist Platform",
+  description:
+    "As one of two backend developers on a five-person team, I worked on campaign scheduling and coupon validation. I fixed date inconsistencies across time zones and wrote API test cases for campaign boundaries.",
+};
+
+export const layers = [
+  {
+    name: "Frontend",
+    skills: ["React", "TypeScript", "JavaScript"],
+    detail:
+      "I connect user actions to API responses. In Cash Flow Copilot, one CSV upload feeds a transaction table and monthly summaries.",
+    project: "cash-flow-copilot",
+  },
+  {
+    name: "Backend",
+    skills: ["Python", "FastAPI", "Node.js", "REST APIs"],
+    detail:
+      "I design APIs around the decisions an application needs to make. In StudyPilot, a submitted answer determines which concepts the next quiz should revisit.",
+    project: "studypilot",
+  },
+  {
+    name: "Database",
+    skills: ["PostgreSQL", "Supabase", "SQLAlchemy", "Alembic"],
+    detail:
+      "I model relationships and manage schema changes. Lost & Found connects public items to private claims and owner decisions.",
+    project: "lost-and-found",
+  },
+  {
+    name: "Authentication",
+    skills: ["JWT", "Google OAuth", "bcrypt"],
+    detail:
+      "I work on sign-in and access checks. StudyPilot verifies the user’s account and role before returning private learning materials.",
+    project: "studypilot",
+  },
+  {
+    name: "AI integration",
+    skills: ["Gemini API", "OpenAI API", "PDF processing"],
+    detail:
+      "I turn documents into structured input for language models. StudyPilot uses Gemini to create practice questions tied to specific pages.",
+    project: "studypilot",
+  },
+  {
+    name: "Infrastructure",
+    skills: ["Docker", "Render", "GitHub Actions", "pytest"],
+    detail:
+      "I use containers, automated tests and deployment workflows to keep releases repeatable. StudyPilot runs on Render with a PostgreSQL database.",
+    project: "studypilot",
+  },
+] as const;
+
+export const siteUrl =
+  process.env.SITE_URL ||
+  (process.env.VERCEL_PROJECT_PRODUCTION_URL
+    ? "https://" + process.env.VERCEL_PROJECT_PRODUCTION_URL
+    : "http://localhost:3000");
