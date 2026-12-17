@@ -263,12 +263,11 @@ h3 {
   position: absolute;
   content: "";
   width: 140%;
-  height: 48%;
-  background: var(--tone);
+  height: 92%;
+  background: linear-gradient(transparent, var(--tone) 40%, var(--tone) 60%, transparent);
   transform: rotate(-30deg);
-  filter: blur(8cqw);
   opacity: 0.38;
-  top: 5%;
+  top: -17%;
   z-index: -1;
 }
 .preview {

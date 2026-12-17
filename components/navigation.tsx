@@ -1,5 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import gsap from "gsap";
 import { ArrowUpRight, Menu, X } from "lucide-react";
 import { nav } from "@/lib/portfolio";
 import { Mark } from "./brand";
@@ -8,20 +9,87 @@ export default function Navigation() {
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
+  const bar = useRef<HTMLElement>(null);
+
+  useLayoutEffect(() => {
+    const menu = bar.current!;
+    const selected = menu.querySelector<HTMLElement>("[aria-current]");
+    if (!selected) return;
+    const placeHighlight = () => {
+      if (!selected.offsetWidth) return;
+      menu.style.setProperty("--pill-x", selected.offsetLeft + "px");
+      menu.style.setProperty("--pill-width", selected.offsetWidth + "px");
+    };
+    placeHighlight();
+    const observer = new ResizeObserver(placeHighlight);
+    observer.observe(menu);
+    return () => observer.disconnect();
+  }, [active, open]);
+
   useEffect(() => {
+    let travel: gsap.core.Tween | undefined;
     const sections = [...nav.map(([id]) => id), "contact"].map((id) =>
       document.getElementById(id)!,
     );
     const update = () => {
+      if (travel) return;
       const current = sections
         .filter((node) => node.getBoundingClientRect().top <= window.innerHeight * 0.35)
         .at(-1);
       setActive(current?.id ?? "home");
     };
+    const finish = () => {
+      document.documentElement.classList.remove("section-scroll");
+      travel = undefined;
+      update();
+    };
+    const stop = () => {
+      if (!travel) return;
+      travel.kill();
+      finish();
+    };
+    const navigate = (event: MouseEvent) => {
+      if (
+        event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey ||
+        event.shiftKey || event.altKey || !(event.target instanceof Element) ||
+        matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) return;
+      const link = event.target.closest<HTMLAnchorElement>('a[href^="#"]:not(.skip)');
+      if (!link) return;
+      const section = sections.find((node) => node.id === link.hash.slice(1));
+      if (!section) return;
+
+      event.preventDefault();
+      stop();
+      const root = document.documentElement;
+      const offset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      const destination = gsap.utils.clamp(
+        0, root.scrollHeight - innerHeight, scrollY + section.getBoundingClientRect().top - offset,
+      );
+      if (location.hash !== link.hash) history.pushState(null, "", link.hash);
+      // Keep the selected destination lit while passing intermediate sections.
+      setActive(section.id);
+      root.classList.add("section-scroll");
+      const position = { y: scrollY };
+      travel = gsap.to(position, {
+        y: destination,
+        duration: gsap.utils.clamp(0.55, 1.25, 0.48 + Math.abs(destination - scrollY) / 5300),
+        ease: "power2.inOut",
+        onUpdate: () => window.scrollTo({ top: position.y, behavior: "instant" }),
+        onComplete: finish,
+      });
+    };
     update();
+    const interrupts = ["wheel", "touchstart", "pointerdown", "keydown", "popstate", "resize"];
+    interrupts.forEach((type) => window.addEventListener(type, stop, { passive: true }));
+    document.addEventListener("click", navigate);
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     return () => {
+      travel?.kill();
+      document.documentElement.classList.remove("section-scroll");
+      interrupts.forEach((type) => window.removeEventListener(type, stop));
+      document.removeEventListener("click", navigate);
       window.removeEventListener("scroll", update);
       window.removeEventListener("resize", update);
     };
@@ -53,7 +121,7 @@ export default function Navigation() {
       >
         {open ? <X size={20} /> : <Menu size={20} />}
       </button>
-      <nav id="primary" aria-label="Main" className={"nav-glass" + (open ? " open" : "")}>
+      <nav ref={bar} id="primary" aria-label="Main" className={"nav-glass" + (open ? " open" : "")}>
         {nav.map(([id, label]) => (
           <a key={id} href={"#" + id} aria-current={active === id ? "location" : undefined}>
             {label}

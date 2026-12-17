@@ -110,10 +110,33 @@ test("responsive layout, reduced motion, mobile menu and accessibility", async (
   await page.keyboard.press("Escape");
   await expect(open).toBeFocused();
   await open.click();
+  await expect(page.locator("#primary")).toBeInViewport({ ratio: 1 });
   await page.getByRole("link", { name: "Playground" }).click();
   await expect(open).toHaveAttribute("aria-expanded", "false");
   await expect(page).toHaveURL(/#playground/);
   await expect(page.locator("#playground h2")).toBeInViewport();
+});
+
+test("navigation eases to the chosen section and keeps it highlighted", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  await expect(page.locator(".nav-glass")).toHaveCSS("--pill-width", /[1-9][0-9]*px/);
+  for (const id of ["about", "home", "playground"]) {
+    const link = page.locator('#primary a[href="#' + id + '"]');
+    const section = page.locator("#" + id);
+    const start = await page.evaluate(() => scrollY);
+    await link.click();
+    await expect(link).toHaveAttribute("aria-current", "location");
+    await expect.poll(() => section.evaluate((node, from) => {
+      const distance = node.getBoundingClientRect().top - 16;
+      return Math.abs(scrollY - from) > 20 && Math.abs(distance) > 40;
+    }, start)).toBe(true);
+    await expect(link).toHaveAttribute("aria-current", "location");
+    await expect.poll(() => section.evaluate((node) =>
+      Math.abs(node.getBoundingClientRect().top - (node.id === "home" ? 0 : 16)),
+    )).toBeLessThan(2);
+  }
+  await expect(page).toHaveURL(/#playground/);
 });
 
 test("WebGL scene loads, rotates and pauses", async ({ page }) => {
