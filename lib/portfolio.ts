@@ -1,7 +1,7 @@
 export const profile = {
   name: "Min Maw Oo",
   title: "Full-Stack Developer",
-  tagline: "I build the systems behind intelligent digital experiences.",
+  tagline: "Building reliable systems and intuitive interfaces.",
   availability: "Available for internships",
   github: "https://github.com/Indy-c",
   email: "minmawoo1324@gmail.com",
