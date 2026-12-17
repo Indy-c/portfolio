@@ -1,5 +1,5 @@
 // Add a project here. Array order determines display order and the "next project" link.
-// See README.md for a copyable example. A cover is optional.
+// See docs/maintenance.md for a project template. A cover is optional.
 export type Project = {
   slug: string;
   name: string;

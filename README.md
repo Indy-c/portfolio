@@ -1,63 +1,45 @@
-# Min Maw Oo · Portfolio
+# Min Maw Oo · Full-Stack Developer
 
-A statically generated Next.js portfolio with React Three Fiber, GSAP and a local study practice simulator. Node.js 24 and npm were used for development. No accounts, API credentials or database are required.
+I’m a Computer Science student at Rangsit University in Thailand. I started with Python, APIs and PostgreSQL. Now I’m building interfaces with React and TypeScript so I can work on both sides of a feature.
+
+I’m looking for a **backend or full-stack internship**. [Email me](mailto:minmawoo1324@gmail.com) · [GitHub](https://github.com/Indy-c)
+
+![My portfolio homepage with a floating stack of four blue glass layers](docs/portfolio.png)
+
+## What happens when a student tries again?
+
+That’s one of the questions I worked through while building **StudyPilot**. If a student gets a question wrong and answers correctly on a retry, overwriting the first score would hide what they learned. I kept both attempts and used the missed concept to guide the next question.
+
+I built the portfolio’s **Backend Playground** so you can try that flow. Choose `INNER JOIN` on the first question to trigger a retry. On the next question, choose `LEFT JOIN submissions`. Open each attempt to compare the requests and responses.
+
+The [simulation](lib/practice.ts) runs in your browser with sample data. You can also explore the [live StudyPilot app](https://studypilot-ai-8ax3.onrender.com/) and its [FastAPI docs](https://studypilot-mamn.onrender.com/docs).
+
+## Selected projects
+
+| Project | What I worked on |
+| --- | --- |
+| [StudyPilot](https://github.com/Indy-c/AI-POWERED-LEARNING-ANALYTICS-STUDY-ASSISTANT-BACKEND) | I connected PDF processing, page references and personalized practice in the FastAPI backend. |
+| [Lost & Found](https://github.com/Indy-c/lost-and-found-backend) | I built the API for public item searches, private ownership checks and claim decisions. |
+| [Cash Flow Copilot](https://github.com/Indy-c/cash-flow-copilot-frontend) | I built a React and TypeScript dashboard that turns CSV imports into transaction details and monthly cash flow trends. |
+| Artist Platform · Private team project | As one of two backend developers, I worked on coupon validation, fixed scheduling issues across time zones and wrote API tests. |
+
+## How I built this site
+
+I used Next.js, TypeScript and Tailwind CSS to build the portfolio. Each [project entry](content/projects.ts) generates a case study and updates the homepage, navigation and sitemap.
+
+I wanted the glass sculpture to feel interactive without making everyone download a 3D engine on arrival. The opening view uses a lightweight image and animated light trails. I load the [Three.js scene](components/scene.tsx) with React Three Fiber when you open **Explore in 3D** or reach the closing scene. GSAP handles the scroll transitions, and the site respects reduced-motion preferences.
 
 ## Run locally
 
+I used Node.js 24 and npm. The portfolio runs without API keys or a database.
+
 ```sh
+git clone https://github.com/Indy-c/portfolio.git
+cd portfolio
 npm ci
 npm run dev
 ```
 
-Open the URL printed in the terminal. If the production preview is running on port 3000, Next.js will suggest another port for development.
+Open [localhost:3000](http://localhost:3000) or the URL printed in the terminal.
 
-## Add your next project
-
-In [content/projects.ts](content/projects.ts), copy this object inside the `projects` array, after the opening bracket. Replace the example content. Place it first for newest-first ordering. Keep the slug unique and stable so bookmarks continue to work.
-
-```ts
-{
-  slug: "project-name",
-  name: "Project Name",
-  role: "Full-stack development",
-  tech: ["React", "FastAPI", "PostgreSQL"],
-  summary: "Describe who uses it and what they can do.",
-  problem: "What made the problem worth solving?",
-  contribution: "What did you personally build?",
-  flow: [
-    ["Browser", "Send request"],
-    ["API", "Validate input"],
-    ["PostgreSQL", "Save record"],
-  ],
-  decisions: [
-    ["A technical decision", "What alternatives did you consider and why did you choose this?"],
-  ],
-},
-```
-
-- The homepage, case study at `/projects/project-name`, next-project links and sitemap use the same array. Changing the order keeps the technology links intact.
-- Use two to four short steps in `flow`. Each decision has a heading and an explanation.
-- To include a screenshot, put a 3:2 image in `public` and add `cover: { src: "/example.webp", alt: "Description of the screenshot" },` to the entry. Without an image, new projects get a typographic cover.
-- Add `repo`, `demo` and `docs` as full public URLs when available. For testing notes, add `verification` and optionally a repository-relative `evidence` path beginning with a slash and its `evidenceLabel`. Omit private URLs and sensitive data. The content is public when deployed.
-- To change which project a stack layer links to, update its `project` slug in [lib/portfolio.ts](lib/portfolio.ts). This file also controls the bio, availability, contact information and team experience.
-
-## Check a release
-
-```sh
-npm run lint
-npm run typecheck
-npm run build
-npm test
-npm start
-```
-
-Playwright uses installed Chrome and starts the production server if port 3000 is free. Stop any previous preview before testing a new build. The suite checks keyboard and menu interactions, responsive layout, WebGL fallback, email copying, project links, the sitemap, contrast and quiz history. To use bundled Chromium instead, install it with `npx playwright install chromium` and set `PW_CHANNEL=chromium`.
-
-The playground uses sample questions and responses in memory. Attempts last until reset, page reload or leaving the page. The artwork previews use sample data. The real StudyPilot service and source code are linked separately.
-
-## Deploy to Vercel
-
-1. Push this folder to your own Git repository when ready to publish.
-2. Import that repository into Vercel and select Next.js with the default project root and `npm run build`.
-3. Set `SITE_URL` to your final origin without a trailing slash when using a custom domain. Metadata, robots and sitemap otherwise use the Vercel production URL, falling back to `http://localhost:3000` locally.
-4. Review a preview deployment, check project links and email, then publish to production. Future project updates take effect with the next deployment.
+[Playwright tests](tests/portfolio.spec.ts) · [Project template and release checks](docs/maintenance.md)
