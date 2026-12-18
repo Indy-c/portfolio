@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { profile } from "@/lib/portfolio";
 import { GithubIcon } from "./brand";
+import DocumentLinks from "./document-links";
 
 const Scene = dynamic(() => import("./scene"), { ssr: false });
 
@@ -219,6 +220,7 @@ export function Contact() {
           </button>
           <span role="status">{status}</span>
         </div>
+        <DocumentLinks />
         <div className="colophon">
           <span>
             © {new Date().getFullYear()} {profile.name}

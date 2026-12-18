@@ -212,6 +212,19 @@ h3 {
   color: var(--ice);
   border-color: currentColor;
 }
+.document-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px clamp(16px, 2vw, 32px);
+  margin-top: 24px;
+}
+.document-links .inline-link {
+  min-height: 44px;
+  gap: 7px;
+}
+.document-links svg {
+  color: var(--ice);
+}
 .work-row,
 .collab,
 .case-hero {

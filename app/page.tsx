@@ -11,6 +11,7 @@ import Practices from "@/components/practices";
 import Playground from "@/components/playground";
 import ProjectArt from "@/components/project-art";
 import Motion from "@/components/motion";
+import DocumentLinks from "@/components/document-links";
 
 export default function Home() {
   return (
@@ -45,6 +46,7 @@ export default function Home() {
               <MapPin size={15} />
               Based in Thailand
             </div>
+            <DocumentLinks />
           </div>
         </section>
         <Layers />

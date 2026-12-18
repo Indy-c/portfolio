@@ -3,6 +3,22 @@ import AxeBuilder from "@axe-core/playwright";
 import { projects } from "../content/projects";
 import { profile } from "../lib/portfolio";
 
+test("About and Contact link to both public PDFs", async ({ page, request }) => {
+  await page.goto("/");
+  for (const [label, filename] of [["Résumé", "Resume"], ["CV", "CV"]]) {
+    const path = `/Min-Maw-Oo-${filename}.pdf`;
+    for (const section of ["#about", "#contact"]) {
+      const link = page.locator(section).getByRole("link", { name: `${label} PDF` });
+      await expect(link).toHaveAttribute("href", path);
+      await expect(link).toHaveAttribute("target", "_blank");
+    }
+    const pdf = await request.get(path);
+    expect(pdf.status()).toBe(200);
+    expect(pdf.headers()["content-type"]).toContain("application/pdf");
+    expect((await pdf.body()).subarray(0, 5).toString()).toBe("%PDF-");
+  }
+});
+
 test("links, contact and keyboard-accessible stack", async ({ page, context }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(profile.name);
