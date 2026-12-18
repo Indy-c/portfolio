@@ -23,6 +23,7 @@ export default function Home() {
       <main>
         <Hero />
         <section id="about" className="section wrap bio">
+          <span className="section-light" aria-hidden="true" />
           <div className="portrait" data-reveal>
             <Image
               src={portrait}
@@ -47,6 +48,7 @@ export default function Home() {
         </section>
         <Layers />
         <section className="section wrap" id="projects">
+          <span className="section-light" aria-hidden="true" />
           <div data-reveal>
             <span className="eyebrow micro">Projects</span>
             <h2>

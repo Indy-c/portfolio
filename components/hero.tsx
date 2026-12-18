@@ -180,6 +180,7 @@ export function Contact() {
   }
   return (
     <footer id="contact">
+      <span className="section-light" aria-hidden="true" />
       <div
         className={"closing-art" + (active && ready ? " loaded" : "")}
         ref={host}
@@ -195,7 +196,7 @@ export function Contact() {
           />
         )}
       </div>
-      <div className="wrap relative">
+      <div className="wrap relative" data-reveal>
         <span className="eyebrow micro">Contact</span>
         <h2>
           Let’s build something

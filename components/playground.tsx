@@ -45,6 +45,7 @@ export default function Playground() {
 
   return (
     <section className="section wrap" id="playground">
+      <span className="section-light" aria-hidden="true" />
       <div data-reveal>
         <span className="eyebrow micro">StudyPilot demo</span>
         <h2>
@@ -63,7 +64,7 @@ export default function Playground() {
           </div>
         ))}
       </div>
-      <div className="lab">
+      <div className="lab" data-reveal>
         <div className="question">
           <div className="flex items-center justify-between">
             <span className="micro">

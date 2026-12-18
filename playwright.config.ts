@@ -7,7 +7,8 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:3000",
     channel: process.env.PW_CHANNEL || "chrome",
-    launchOptions: { args: ["--enable-unsafe-swiftshader", "--use-angle=swiftshader"] },
+    // Allow a WebGL fallback without forcing all scrolling through the software renderer.
+    launchOptions: { args: ["--enable-unsafe-swiftshader"] },
     reducedMotion: "reduce",
     viewport: { width: 1440, height: 900 },
     trace: "retain-on-failure",

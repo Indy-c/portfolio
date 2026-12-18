@@ -124,19 +124,56 @@ test("navigation eases to the chosen section and keeps it highlighted", async ({
   for (const id of ["about", "home", "playground"]) {
     const link = page.locator('#primary a[href="#' + id + '"]');
     const section = page.locator("#" + id);
-    const start = await page.evaluate(() => scrollY);
+    // Observe inside the browser so a short transition can't finish between polls.
+    const samples = await section.evaluateHandle((node) => {
+      const from = scrollY;
+      const current: string[] = [];
+      const record = () => {
+        const distance = node.getBoundingClientRect().top - 16;
+        if (Math.abs(scrollY - from) > 20 && Math.abs(distance) > 40) {
+          current.push(document.querySelector("#primary [aria-current]")?.getAttribute("href") ?? "");
+        }
+      };
+      window.addEventListener("scroll", record);
+      return () => {
+        window.removeEventListener("scroll", record);
+        return current;
+      };
+    });
     await link.click();
-    await expect(link).toHaveAttribute("aria-current", "location");
-    await expect.poll(() => section.evaluate((node, from) => {
-      const distance = node.getBoundingClientRect().top - 16;
-      return Math.abs(scrollY - from) > 20 && Math.abs(distance) > 40;
-    }, start)).toBe(true);
     await expect(link).toHaveAttribute("aria-current", "location");
     await expect.poll(() => section.evaluate((node) =>
       Math.abs(node.getBoundingClientRect().top - (node.id === "home" ? 0 : 16)),
     )).toBeLessThan(2);
+    const highlighted = await samples.evaluate((stop) => stop());
+    expect([...new Set(highlighted)]).toEqual(["#" + id]);
+    await samples.dispose();
+    await expect(link).toHaveAttribute("aria-current", "location");
   }
   await expect(page).toHaveURL(/#playground/);
+});
+
+test("manual scrolling replays section transitions in both directions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const light = page.locator("#about .section-light");
+  const portrait = page.locator("#about .portrait");
+  const opacity = (target: typeof light) =>
+    target.evaluate((el) => Number(getComputedStyle(el).opacity));
+  await expect(portrait).toHaveCSS("opacity", "0");
+  const step = Math.round(page.viewportSize()!.height * 0.45);
+  await page.mouse.wheel(0, step);
+  await expect.poll(() => opacity(light)).toBeGreaterThan(0.7);
+  await expect.poll(() => opacity(portrait)).toBeGreaterThan(0.4);
+  await page.mouse.wheel(0, step);
+  await expect(light).toHaveCSS("opacity", "0");
+  await expect(portrait).toHaveCSS("opacity", "1");
+  await page.mouse.wheel(0, -step);
+  await expect.poll(() => opacity(light)).toBeGreaterThan(0.7);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(light).toHaveCSS("opacity", "0");
+  await expect(portrait).toHaveCSS("transform", "none");
+  await expect(page.locator("#playground .lab")).toHaveCSS("opacity", "1");
 });
 
 test("WebGL scene loads, rotates and pauses", async ({ page }) => {

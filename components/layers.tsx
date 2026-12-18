@@ -20,6 +20,7 @@ export default function Layers() {
   const project = projects.find((item) => item.slug === layer.project);
   return (
     <section id="stack" className="section wrap">
+      <span className="section-light" aria-hidden="true" />
       <div data-reveal>
         <span className="eyebrow micro">Engineering</span>
         <h2>
@@ -72,7 +73,7 @@ export default function Layers() {
               <g
                 key={item.name}
                 className={i === selected ? "lit" : ""}
-                style={{ transform: "translateY(" + (i * 60 + 27) + "px)" }}
+                transform={`translate(0 ${i * 60 + 27})`}
                 onClick={() => select(i)}
               >
                 <use href="#tile" y="10" fill="#080d17" stroke="url(#edge)" strokeWidth="1.6" />

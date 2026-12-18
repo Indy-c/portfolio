@@ -27,12 +27,13 @@ export default function Navigation() {
   }, [active, open]);
 
   useEffect(() => {
-    let travel: gsap.core.Tween | undefined;
+    let travel: number | undefined;
+    const ease = gsap.parseEase("power2.inOut");
     const sections = [...nav.map(([id]) => id), "contact"].map((id) =>
       document.getElementById(id)!,
     );
     const update = () => {
-      if (travel) return;
+      if (travel !== undefined) return;
       const current = sections
         .filter((node) => node.getBoundingClientRect().top <= window.innerHeight * 0.35)
         .at(-1);
@@ -44,8 +45,8 @@ export default function Navigation() {
       update();
     };
     const stop = () => {
-      if (!travel) return;
-      travel.kill();
+      if (travel === undefined) return;
+      cancelAnimationFrame(travel);
       finish();
     };
     const navigate = (event: MouseEvent) => {
@@ -70,14 +71,18 @@ export default function Navigation() {
       // Keep the selected destination lit while passing intermediate sections.
       setActive(section.id);
       root.classList.add("section-scroll");
-      const position = { y: scrollY };
-      travel = gsap.to(position, {
-        y: destination,
-        duration: gsap.utils.clamp(0.55, 1.25, 0.48 + Math.abs(destination - scrollY) / 5300),
-        ease: "power2.inOut",
-        onUpdate: () => window.scrollTo({ top: position.y, behavior: "instant" }),
-        onComplete: finish,
-      });
+      // Use elapsed time so GSAP's lag smoothing can't prolong navigation on slow frames.
+      const from = scrollY;
+      const distance = destination - from;
+      const duration = gsap.utils.clamp(550, 1250, 480 + Math.abs(distance) / 5.3);
+      const start = performance.now();
+      const move = (now: number) => {
+        const progress = gsap.utils.clamp(0, 1, (now - start) / duration);
+        window.scrollTo({ top: from + distance * ease(progress), behavior: "instant" });
+        if (progress < 1) travel = requestAnimationFrame(move);
+        else finish();
+      };
+      travel = requestAnimationFrame(move);
     };
     update();
     const interrupts = ["wheel", "touchstart", "pointerdown", "keydown", "popstate", "resize"];
@@ -86,7 +91,7 @@ export default function Navigation() {
     window.addEventListener("scroll", update, { passive: true });
     window.addEventListener("resize", update);
     return () => {
-      travel?.kill();
+      if (travel !== undefined) cancelAnimationFrame(travel);
       document.documentElement.classList.remove("section-scroll");
       interrupts.forEach((type) => window.removeEventListener(type, stop));
       document.removeEventListener("click", navigate);

@@ -9,41 +9,73 @@ export default function Motion() {
     gsap.registerPlugin(ScrollTrigger);
     const media = gsap.matchMedia();
     media.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
-        gsap.from(element, {
-          y: 34,
-          opacity: 0,
-          duration: 0.75,
-          ease: "power3.out",
-          scrollTrigger: { trigger: element, start: "top 96%", once: true },
-        });
-      });
-      gsap.utils.toArray<HTMLElement>(".project-art").forEach((element) => {
-        gsap.fromTo(
-          element,
-          { scale: 1.09 },
-          {
-            scale: 1,
-            ease: "none",
-            scrollTrigger: {
-              trigger: element,
-              start: "top bottom",
-              end: "center center",
-              scrub: 0.45,
-            },
+      // Use the stationary section edges as cues in either scroll direction.
+      gsap.utils.toArray<HTMLElement>(".section-light").forEach((light) => {
+        gsap.timeline({
+          scrollTrigger: {
+            trigger: light.parentElement,
+            start: "top bottom",
+            end: "clamp(top 12%)",
+            scrub: 0.18,
           },
-        );
+        })
+          .fromTo(light, { scaleX: 0.04 }, { scaleX: 1, ease: "power2.out", duration: 1 })
+          .to(light, { opacity: 1, duration: 0.3 }, 0)
+          .to(light, { opacity: 0, duration: 0.5 }, 0.5);
       });
-      gsap.to(".hero-art", {
-        yPercent: 9,
-        ease: "none",
+
+      gsap.timeline({
         scrollTrigger: {
           trigger: "#home",
-          start: "top top",
-          end: "bottom top",
+          start: "bottom bottom",
+          end: "bottom 12%",
           scrub: true,
         },
+      })
+        .to(".hero-content", { scale: 0.88, opacity: 0.12, ease: "power1.in" }, 0)
+        .to(".hero-art", { yPercent: 23, scale: 1.14, opacity: 0.2, ease: "none" }, 0);
+
+      gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
+        const reveal = gsap.timeline({
+          scrollTrigger: {
+            trigger: element,
+            start: "top bottom",
+            end: "clamp(top 56%)",
+            scrub: 0.23,
+            invalidateOnRefresh: true,
+          },
+        });
+        reveal.from(element, {
+          y: () => Math.min(96, innerHeight * 0.11),
+          scale: 0.94,
+          transformOrigin: "center top",
+          ease: "power1.out",
+        });
+        // Finish the fade early so text stays readable if scrolling stops.
+        reveal.from(element, { opacity: 0, duration: 0.3 }, 0);
+        const artwork = element.querySelector(".project-art");
+        if (artwork) reveal.from(artwork, { scale: 1.22, ease: "power1.out" }, 0);
+        if (element.matches(".portrait")) {
+          reveal.from(element, { clipPath: "inset(0 16% 20% round 18px)" }, 0);
+        }
       });
+
+      // Unfold the six plates from the same point in the SVG viewBox.
+      gsap.from(".layer-illustration g", {
+        y: 177,
+        ease: "power1.inOut",
+        scrollTrigger: {
+          trigger: "#stack",
+          start: "top 40%",
+          end: "top 4%",
+          scrub: 0.2,
+        },
+      });
+
+      // A quiz response or a different stack selection can shift later sections.
+      const observer = new ResizeObserver(() => ScrollTrigger.refresh());
+      observer.observe(document.body);
+      return () => observer.disconnect();
     });
     return () => media.revert();
   }, []);

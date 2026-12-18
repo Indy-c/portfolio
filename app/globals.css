@@ -283,10 +283,7 @@ svg {
 @keyframes travel {
   to { stroke-dashoffset: -172.3; }
 }
-/* Avoid repainting the entire glass artwork while moving between sections. */
-.section-scroll .hero-art {
-  transform: none !important;
-}
+/* Pause decorative loops while navigating between sections. */
 .section-scroll .trails path,
 .section-scroll .poster,
 .paused .trails path,

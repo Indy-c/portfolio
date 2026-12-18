@@ -2,13 +2,14 @@ export const profile = {
   name: "Min Maw Oo",
   title: "Full-Stack Developer",
   tagline: "Building reliable systems and intuitive interfaces.",
-  availability: "Available for internships",
+  availability: "Open to Work",
   github: "https://github.com/Indy-c",
   email: "minmawoo1324@gmail.com",
   about:
-    "I’m Min Maw Oo, a Computer Science student from Myanmar studying at Rangsit University in Thailand. After earning a UK HND in Computing, I found my way into backend development through APIs, databases and the business rules that connect them.",
+    "I’m Min Maw Oo, a Computer Science student from Myanmar currently studying at Rangsit University in Thailand. I also hold a UK HND in Computing. I started my development journey by building APIs and working with databases using Python, FastAPI and PostgreSQL.",
+
   focus:
-    "Today I’m bringing that experience to the frontend with React and TypeScript. I’m looking for an internship where I can work on a feature from its first database query to the moment someone uses it.",
+    "I’m now expanding my frontend skills with React and TypeScript because I enjoy building complete, production-ready applications. I’m looking for a backend or full-stack internship where I can contribute to meaningful projects, learn from experienced developers and grow as a software engineer.",
 };
 
 export const nav = [

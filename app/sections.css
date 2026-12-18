@@ -1,6 +1,27 @@
 .section {
+  position: relative;
   padding-block: clamp(86px, 9vw, 160px);
   border-top: 1px solid var(--line);
+}
+.section-light {
+  position: absolute;
+  inset: -1px 0 auto;
+  height: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(90deg, transparent, #358cf1 25%, #e2f8ff, #358cf1 75%, transparent);
+}
+.section-light::after {
+  content: "";
+  position: absolute;
+  inset: -72px 0;
+  background:
+    radial-gradient(ellipse 18% 5px, #9bdfffaa, transparent),
+    radial-gradient(ellipse 40% 22px, #1e88ff5c, transparent),
+    radial-gradient(ellipse closest-side, #116ed92e, transparent);
+}
+#contact .section-light {
+  top: 0;
 }
 .eyebrow {
   display: flex;
