@@ -251,34 +251,52 @@ test("manual scrolling replays section transitions in both directions", async ({
   await expect(page.locator("#playground .lab")).toHaveCSS("opacity", "1");
 });
 
-test("WebGL scene loads, rotates and pauses", async ({ page }) => {
+test("the monogram moves, pauses and resumes", async ({ page }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const view = page.getByRole("button", { name: "Explore in 3D" });
-  await expect(view).toBeVisible({ timeout: 15000 });
-  await view.click();
-  await expect(page.getByText("Drag to rotate")).toBeVisible();
-  await page.mouse.move(1000, 400);
-  await page.mouse.down();
-  await page.mouse.move(1190, 450, { steps: 5 });
-  await page.mouse.up();
-  await page.getByRole("button", { name: "Pause animation" }).click();
-  await page.getByRole("button", { name: "Play animation" }).click();
-  await page.getByRole("button", { name: "Cinematic view" }).click();
-  await expect(view).toBeVisible();
+  const canvas = page.locator("#home canvas.ready");
+  await expect(canvas).toBeVisible();
+  const frame = () => canvas.evaluate((el: HTMLCanvasElement) => el.toDataURL());
+  const initial = await frame();
+  await page.mouse.move(1190, 450);
+  await expect.poll(async () => (await frame()) !== initial).toBe(true);
+  await page.getByRole("button", { name: "Pause motion" }).click();
+  const play = page.getByRole("button", { name: "Play motion" });
+  await expect(play).toBeVisible();
+  const still = await frame();
+  await page.mouse.move(80, 200, { steps: 10 });
+  expect((await frame()) === still).toBe(true);
+  await play.click();
+  await expect.poll(async () => (await frame()) !== still).toBe(true);
   expect(errors).toEqual([]);
 });
 
-test("no WebGL still shows a usable introduction", async ({ page }) => {
+test("Contact unfolds on scroll and reverses on the way back", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const ridge = page.locator("#contact .near");
+  await expect(ridge).toHaveCSS("opacity", "0");
+  const top = await page.locator("#contact").evaluate(el => el.getBoundingClientRect().top);
+  await page.mouse.wheel(0, top);
+  await expect(ridge).toHaveCSS("opacity", "1");
+  await expect(page.locator("#contact .moon")).toHaveCSS("opacity", "1");
+  await expect(page.getByRole("link", { name: "Back to top" })).toBeInViewport();
+  await page.mouse.wheel(0, -page.viewportSize()!.height);
+  await expect(ridge).toHaveCSS("opacity", "0");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(ridge).toHaveCSS("transform", "none");
+});
+
+test("a static monogram keeps the introduction usable without canvas", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.addInitScript(() => {
     HTMLCanvasElement.prototype.getContext = () => null;
   });
   await page.goto("/");
   await expect(page.locator("#home .poster")).toBeVisible();
-  await expect(page.locator("canvas")).toHaveCount(0);
+  await expect(page.locator("#home .poster")).toHaveCSS("background-image", /monogram.webp/);
   await page.getByRole("link", { name: "View my work" }).click();
   await expect(page.locator("#projects h2")).toBeInViewport();
 });

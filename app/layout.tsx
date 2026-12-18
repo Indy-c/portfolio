@@ -18,10 +18,10 @@ export const metadata: Metadata = {
     type: "website",
     images: [
       {
-        url: "/stack.webp",
-        width: 1672,
-        height: 941,
-        alt: "Four glass layers illuminated in blue",
+        url: "/portfolio.webp",
+        width: 1440,
+        height: 820,
+        alt: "Min Maw Oo, Full-Stack Developer, with a blue linework monogram",
       },
     ],
   },
@@ -29,7 +29,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title,
     description,
-    images: ["/stack.webp"],
+    images: ["/portfolio.webp"],
   },
 };
 

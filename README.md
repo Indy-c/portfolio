@@ -6,7 +6,7 @@ I’m looking for a **backend or full-stack internship**.
 
 [View my live portfolio](https://minmawoo.vercel.app/) · [Email me](mailto:minmawoo1324@gmail.com) · [GitHub](https://github.com/Indy-c)
 
-[![Visit my live portfolio — homepage with a floating stack of four blue glass layers](docs/portfolio.png)](https://minmawoo.vercel.app/)
+[![Visit my live portfolio — homepage with my blue M monogram](docs/portfolio.png)](https://minmawoo.vercel.app/)
 
 ## What happens when a student tries again?
 
@@ -32,7 +32,7 @@ As one of two backend developers on a five-person team, I worked on campaign man
 
 I used Next.js, TypeScript and Tailwind CSS to build the portfolio. Each [project entry](content/projects.ts) generates a case study and updates the homepage, navigation and sitemap.
 
-I wanted the glass sculpture to feel interactive without making everyone download a 3D engine on arrival. The opening view uses a lightweight image and animated light trails. I load the [Three.js scene](components/scene.tsx) with React Three Fiber when you open **Explore in 3D** or reach the closing scene. GSAP handles the scroll transitions, and the site respects reduced-motion preferences.
+I drew [my M monogram](components/scene.tsx) with the Canvas API. It tilts as you move your pointer. I used the same fine lines to draw the mountains in the Contact section. GSAP handles the transitions as you scroll in either direction. The site also respects reduced-motion preferences.
 
 ## Run locally
 

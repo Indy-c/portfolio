@@ -16,8 +16,6 @@ import DocumentLinks from "@/components/document-links";
 export default function Home() {
   return (
     <>
-      <link rel="preload" as="image" href="/stack-small.webp" media="(max-width: 800px)" fetchPriority="high" />
-      <link rel="preload" as="image" href="/stack.webp" media="(width > 800px)" fetchPriority="high" />
       <a className="skip" href="#about">
         Skip introduction
       </a>

@@ -35,6 +35,23 @@ export default function Motion() {
         .to(".hero-content", { scale: 0.88, opacity: 0.12, ease: "power1.in" }, 0)
         .to(".hero-art", { yPercent: 23, scale: 1.14, opacity: 0.2, ease: "none" }, 0);
 
+      // Bring the landscape into view in depth, then unwind it on the way back up.
+      gsap.timeline({
+        scrollTrigger: {
+          trigger: "#contact",
+          start: "top bottom",
+          end: "clamp(top 4%)",
+          scrub: 0.22,
+        },
+      })
+        .from(".moon", { yPercent: 24, opacity: 0, ease: "power1.out" }, 0)
+        .from(".ridge", {
+          yPercent: (i) => 9 + i * 7,
+          opacity: 0,
+          stagger: 0.06,
+          ease: "power1.out",
+        }, 0);
+
       gsap.utils.toArray<HTMLElement>("[data-reveal]").forEach((element) => {
         const reveal = gsap.timeline({
           scrollTrigger: {
