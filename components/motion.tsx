@@ -69,7 +69,7 @@ export default function Motion() {
           scrub: 0.35,
         },
       })
-        .from(".practice-orbit", { scale: 0.65, rotation: -36, ease: "power1.out" }, 0)
+        .from(".practice-orbit", { scale: 0.65, ease: "power1.out" }, 0)
         .from(".orbit-rings", { scale: 0.32, ease: "power1.out" }, 0)
         .from(".practice-item", {
           y: 35,

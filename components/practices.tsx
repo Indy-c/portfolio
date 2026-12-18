@@ -8,6 +8,29 @@ import { practices } from "@/content/practices";
 
 const icons = [Blocks, ShieldCheck, Gauge, TestTubeDiagonal, GitBranch, Cable, Database];
 
+// Split the original 28 ellipses into opposing quarter arcs. Moving the
+// two sets equally in opposite directions carries their crossings outward
+// while keeping the ring and its spokes at a fixed angle.
+function RollingMesh() {
+  return (
+    <g className="orbit-rings" stroke="url(#orbit-edge)" strokeOpacity=".38">
+      {[1, 0].map((sweep) => (
+        <g key={sweep} className="mesh-arcs">
+          {Array.from({ length: 28 }, (_, i) => (
+            <path
+              key={i}
+              transform={`translate(240 240) rotate(${i * 180 / 28})`}
+              d={sweep
+                ? "M0 -89 A149 89 0 0 1 149 0 M0 89 A149 89 0 0 1 -149 0"
+                : "M0 -89 A149 89 0 0 0 -149 0 M0 89 A149 89 0 0 0 149 0"}
+            />
+          ))}
+        </g>
+      ))}
+    </g>
+  );
+}
+
 export default function Practices() {
   const [active, setActive] = useState(0);
   const Current = icons[active];
@@ -32,13 +55,7 @@ export default function Practices() {
             </defs>
             <circle cx="240" cy="240" r="220" stroke="#91cbff" strokeOpacity=".4" strokeDasharray="1 6" />
             <circle cx="240" cy="240" r="185" stroke="url(#orbit-edge)" />
-            <g className="orbit-rings">
-              {Array.from({ length: 28 }, (_, i) => (
-                <ellipse key={i} cx="240" cy="240" rx="149" ry="89"
-                  transform={`rotate(${i * 180 / 28} 240 240)`}
-                  stroke="url(#orbit-edge)" strokeOpacity=".38" />
-              ))}
-            </g>
+            <RollingMesh />
             <g className="orbit-pointer" style={{ transform: `rotate(${active * step}deg)` }}>
               <path d="M240 165V56" stroke="#9adfff" strokeWidth="2" />
               <path d="M207 163L240 56L273 163Z" fill="#49adff" opacity=".13" />

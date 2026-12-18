@@ -17,6 +17,21 @@
 .orbit-pointer, .orbit-rings {
   transform-origin: center;
 }
+@media (min-width: 801px) and (prefers-reduced-motion: no-preference) {
+  .mesh-arcs {
+    transform-origin: center;
+    animation: roll-mesh 28s linear infinite;
+  }
+  .mesh-arcs:first-child {
+    animation-direction: reverse;
+  }
+  body:has(#home.paused) .mesh-arcs {
+    animation-play-state: paused;
+  }
+}
+@keyframes roll-mesh {
+  to { transform: rotate(1turn); }
+}
 .orbit-pointer {
   transition: transform .65s cubic-bezier(.23, 1, .32, 1);
   filter: drop-shadow(0 0 5px #61c7ff);

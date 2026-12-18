@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { profile, siteUrl } from "@/lib/portfolio";
+import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const title = profile.name + " — " + profile.title;
@@ -24,13 +25,23 @@ export const metadata: Metadata = {
       },
     ],
   },
-  twitter: { card: "summary_large_image", title, description, images: ["/stack.webp"] },
+  twitter: {
+    card: "summary_large_image",
+    title,
+    description,
+    images: ["/stack.webp"],
+  },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default function RootLayout({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
   return (
     <html lang="en" className={GeistSans.variable + " " + GeistMono.variable}>
       <body>{children}</body>
+      <Analytics />
     </html>
   );
 }
