@@ -21,9 +21,9 @@ export const nav = [
 ] as const;
 
 export const artist = {
-  title: "Artist Platform",
+  title: "Artist Platform · Private team project",
   description:
-    "As one of two backend developers on a five-person team, I worked on campaign scheduling and coupon validation. I fixed date inconsistencies across time zones and wrote API test cases for campaign boundaries.",
+    "As one of two backend developers on a five-person team, I worked on campaign management and coupon validation, and wrote API test cases for both features. One of the challenges we faced was inconsistent campaign scheduling across time zones. I identified and fixed the issue, gaining practical experience in handling dates and time zones in backend systems. I also tested payment flows using Stripe’s sandbox environment and fixed issues in the payment integration.",
 };
 
 export const layers = [

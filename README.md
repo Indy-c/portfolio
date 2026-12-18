@@ -2,7 +2,9 @@
 
 I’m a Computer Science student at Rangsit University in Thailand. I started with Python, APIs and PostgreSQL. Now I’m building interfaces with React and TypeScript so I can work on both sides of a feature.
 
-I’m looking for a **backend or full-stack internship**. [Email me](mailto:minmawoo1324@gmail.com) · [GitHub](https://github.com/Indy-c)
+I’m looking for a **backend or full-stack internship**.
+
+[View my live portfolio](https://minmawoo.vercel.app/) · [Email me](mailto:minmawoo1324@gmail.com) · [GitHub](https://github.com/Indy-c)
 
 ![My portfolio homepage with a floating stack of four blue glass layers](docs/portfolio.png)
 
@@ -21,7 +23,10 @@ The [simulation](lib/practice.ts) runs in your browser with sample data. You can
 | [StudyPilot](https://github.com/Indy-c/AI-POWERED-LEARNING-ANALYTICS-STUDY-ASSISTANT-BACKEND) | I connected PDF processing, page references and personalized practice in the FastAPI backend. |
 | [Lost & Found](https://github.com/Indy-c/lost-and-found-backend) | I built the API for public item searches, private ownership checks and claim decisions. |
 | [Cash Flow Copilot](https://github.com/Indy-c/cash-flow-copilot-frontend) | I built a React and TypeScript dashboard that turns CSV imports into transaction details and monthly cash flow trends. |
-| Artist Platform · Private team project | As one of two backend developers, I worked on coupon validation, fixed scheduling issues across time zones and wrote API tests. |
+
+### Artist Platform · Private team project
+
+As one of two backend developers on a five-person team, I worked on campaign management and coupon validation, and wrote API test cases for both features. One of the challenges we faced was inconsistent campaign scheduling across time zones. I identified and fixed the issue, gaining practical experience in handling dates and time zones in backend systems. I also tested payment flows using Stripe’s sandbox environment and fixed issues in the payment integration.
 
 ## How I built this site
 
