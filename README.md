@@ -6,7 +6,7 @@ I’m looking for a **backend or full-stack internship**.
 
 [View my live portfolio](https://minmawoo.vercel.app/) · [Email me](mailto:minmawoo1324@gmail.com) · [GitHub](https://github.com/Indy-c)
 
-![My portfolio homepage with a floating stack of four blue glass layers](docs/portfolio.png)
+[![Visit my live portfolio — homepage with a floating stack of four blue glass layers](docs/portfolio.png)](https://minmawoo.vercel.app/)
 
 ## What happens when a student tries again?
 
