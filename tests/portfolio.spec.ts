@@ -5,8 +5,8 @@ import { profile } from "../lib/portfolio";
 
 test("About and Contact link to both public PDFs", async ({ page, request }) => {
   await page.goto("/");
-  for (const [label, filename] of [["Résumé", "Resume"], ["CV", "CV"]]) {
-    const path = `/Min-Maw-Oo-${filename}.pdf`;
+  for (const label of ["Resume", "CV"]) {
+    const path = `/Min-Maw-Oo-${label}.pdf`;
     for (const section of ["#about", "#contact"]) {
       const link = page.locator(section).getByRole("link", { name: `${label} PDF` });
       await expect(link).toHaveAttribute("href", path);
@@ -151,6 +151,27 @@ test("responsive layout, reduced motion, mobile menu and accessibility", async (
   await expect(open).toHaveAttribute("aria-expanded", "false");
   await expect(page).toHaveURL(/#playground/);
   await expect(page.locator("#playground h2")).toBeInViewport();
+});
+
+test("mobile menu stays compact, aligned to its toggle and dismissible", async ({ page }) => {
+  await page.goto("/");
+  const menu = page.locator("#primary");
+  const toggle = page.locator(".menu-toggle");
+  for (const [width, height] of [[320, 640], [390, 844], [768, 1024], [740, 320]]) {
+    await page.setViewportSize({ width, height });
+    await toggle.click();
+    await expect(menu).toBeInViewport({ ratio: 1 });
+    const panel = (await menu.boundingBox())!;
+    const button = (await toggle.boundingBox())!;
+    expect(panel.width).toBeLessThanOrEqual(height < 365 ? 330 : 210);
+    expect(panel.x + panel.width).toBeCloseTo(button.x + button.width, 0);
+    for (const link of await menu.getByRole("link").all()) {
+      await expect(link).toBeInViewport({ ratio: 1 });
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
+    await page.mouse.click(20, 200);
+    await expect(menu).toBeHidden();
+  }
 });
 
 test("navigation eases to the chosen section and keeps it highlighted", async ({ page }) => {

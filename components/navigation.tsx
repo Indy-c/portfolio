@@ -1,15 +1,36 @@
 "use client";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
-import { ArrowUpRight, Menu, X } from "lucide-react";
+import { ArrowUpRight, CodeXml, Folder, House, Layers, Menu, Terminal, User, X } from "lucide-react";
 import { nav } from "@/lib/portfolio";
 import { Mark } from "./brand";
+
+const sectionIcons = {
+  home: House,
+  about: User,
+  stack: Layers,
+  practices: CodeXml,
+  projects: Folder,
+  playground: Terminal,
+};
 
 export default function Navigation() {
   const [active, setActive] = useState("home");
   const [open, setOpen] = useState(false);
   const toggle = useRef<HTMLButtonElement>(null);
   const bar = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: PointerEvent) => {
+      const target = event.target;
+      if (target instanceof Node && !bar.current?.contains(target) && !toggle.current?.contains(target)) {
+        setOpen(false);
+      }
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [open]);
 
   useLayoutEffect(() => {
     const menu = bar.current!;
@@ -127,11 +148,15 @@ export default function Navigation() {
         {open ? <X size={20} /> : <Menu size={20} />}
       </button>
       <nav ref={bar} id="primary" aria-label="Main" className={"nav-glass" + (open ? " open" : "")}>
-        {nav.map(([id, label]) => (
-          <a key={id} href={"#" + id} aria-current={active === id ? "location" : undefined}>
-            {label}
-          </a>
-        ))}
+        {nav.map(([id, label]) => {
+          const Icon = sectionIcons[id];
+          return (
+            <a key={id} href={"#" + id} aria-current={active === id ? "location" : undefined}>
+              <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
+              {label}
+            </a>
+          );
+        })}
       </nav>
       <a className="talk" href="#contact">
         Let’s talk <ArrowUpRight size={17} />
