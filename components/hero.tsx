@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import dynamic from "next/dynamic";
 import {
-  ArrowDown,
   ArrowDownRight,
   Box,
   Check,
@@ -118,7 +117,7 @@ export function Hero() {
       </div>
       <div className="hero-bottom flex items-center justify-between">
         <a className="scroll-link micro" href="#about">
-          <ArrowDown size={16} />
+          <span className="scroll-wheel" aria-hidden="true" />
           Scroll to explore
         </a>
         <div className="flex items-center gap-3">

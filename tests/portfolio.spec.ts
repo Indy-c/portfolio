@@ -20,7 +20,7 @@ test("links, contact and keyboard-accessible stack", async ({ page, context }) =
     ["Database", "lost-and-found"],
     ["Backend", "studypilot"],
   ]) {
-    await page.getByRole("button", { name: new RegExp(label) }).press("Enter");
+    await page.locator("#stack").getByRole("button", { name: new RegExp(label) }).press("Enter");
     await expect(page.locator("#layer-info a")).toHaveAttribute("href", "/projects/" + slug);
   }
   await page
@@ -36,6 +36,26 @@ test("links, contact and keyboard-accessible stack", async ({ page, context }) =
     .toEqual(profile.email);
   await page.getByRole("link", { name: "Back to top" }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+});
+
+test("practices sync diagram, keyboard choices and mobile navigation", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Practices" }).click();
+  const orbit = page.locator(".practice-orbit");
+  const list = page.locator(".practice-list");
+  await orbit.getByRole("button", { name: "Testing" }).click();
+  await expect(list.getByText(/I test individual/)).toBeVisible();
+  await list.getByRole("button", { name: "Deployment & CI" }).press("Enter");
+  await expect(orbit.getByRole("button", { name: "Deployment & CI" })).toHaveAttribute("aria-pressed", "true");
+  for (const tool of ["Vercel", "Render"]) {
+    await expect(list.getByText(tool, { exact: true })).toBeVisible();
+  }
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Open navigation" }).click();
+  await page.getByRole("link", { name: "Practices" }).click();
+  await list.getByRole("button", { name: "Database engineering" }).click();
+  await expect(list.getByText("Supabase", { exact: true })).toBeVisible();
+  await expect(list.locator('[aria-expanded="true"]')).toHaveCount(1);
 });
 
 test("wrong answer, retry, inspect both payloads and reset", async ({ page }) => {
@@ -121,7 +141,7 @@ test("navigation eases to the chosen section and keeps it highlighted", async ({
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await expect(page.locator(".nav-glass")).toHaveCSS("--pill-width", /[1-9][0-9]*px/);
-  for (const id of ["about", "home", "playground"]) {
+  for (const id of ["about", "home", "practices", "projects", "practices", "playground"]) {
     const link = page.locator('#primary a[href="#' + id + '"]');
     const section = page.locator("#" + id);
     // Observe inside the browser so a short transition can't finish between polls.
@@ -151,6 +171,24 @@ test("navigation eases to the chosen section and keeps it highlighted", async ({
     await expect(link).toHaveAttribute("aria-current", "location");
   }
   await expect(page).toHaveURL(/#playground/);
+});
+
+test("Practices reveals the diagram and list with wheel scrolling", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/");
+  const section = page.locator("#practices");
+  const last = section.locator(".practice-item").last();
+  await expect(last).toHaveCSS("opacity", "0.15");
+  const step = page.viewportSize()!.height / 2;
+  await page.mouse.wheel(0, await section.evaluate(el => el.getBoundingClientRect().top) - step);
+  await expect.poll(() => section.locator(".section-light").evaluate(el =>
+    Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.5);
+  await expect(section.locator(".practice-orbit")).not.toHaveCSS("transform", "none");
+  await page.mouse.wheel(0, step);
+  await expect(last).toHaveCSS("opacity", "1");
+  await expect(page.locator("#primary [aria-current]")).toHaveText("Practices");
+  await page.mouse.wheel(0, -step);
+  await expect(last).toHaveCSS("opacity", "0.15");
 });
 
 test("manual scrolling replays section transitions in both directions", async ({ page }) => {

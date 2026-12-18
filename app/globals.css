@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "./sections.css";
+@import "./practices.css";
 @import "./lab.css";
 
 :root {
@@ -28,6 +29,31 @@ body {
   font-family: var(--font-geist-sans), Arial, sans-serif;
   color: var(--fg);
   -webkit-font-smoothing: antialiased;
+}
+@media (forced-colors: none) {
+  html, .trace pre, .history {
+    scrollbar-color: #689ec6 #070d17;
+    scrollbar-width: thin;
+  }
+  @supports selector(::-webkit-scrollbar) {
+    html, .trace pre, .history {
+      scrollbar-color: auto;
+      scrollbar-width: auto;
+    }
+    ::-webkit-scrollbar {
+      width: 11px;
+      height: 11px;
+      background: #070d17;
+    }
+    ::-webkit-scrollbar-thumb {
+      border: 3px solid #070d17;
+      border-radius: 12px;
+      background: linear-gradient(#a9dcff, #4384c1);
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--ice);
+    }
+  }
 }
 button,
 a {
@@ -293,7 +319,7 @@ svg {
 .paused .availability i,
 .paused .availability i::before,
 .paused .availability i::after,
-.paused .scroll-link svg {
+.paused .scroll-wheel::before {
   animation-play-state: paused;
 }
 .hero:before {
@@ -535,14 +561,27 @@ svg {
 .scroll-link:hover {
   color: white;
 }
-.scroll-link svg {
-  color: #b9dfff;
-  animation: down 2.6s ease infinite;
+.scroll-wheel {
+  width: 18px;
+  height: 28px;
+  border-radius: 12px;
+  border: 1px solid #98cfffaa;
+  background: linear-gradient(145deg, #9bd4ff24, #163e7114);
 }
-@keyframes down {
-  50% {
-    transform: translateY(4px);
-  }
+.scroll-wheel::before {
+  content: "";
+  display: block;
+  margin: 5px auto;
+  width: 3px;
+  height: 6px;
+  border-radius: 3px;
+  background: #c6ecff;
+  box-shadow: 0 0 7px #51baff;
+  animation: wheel-scroll 2s ease-in-out infinite;
+}
+@keyframes wheel-scroll {
+  0%, 20%, 100% { opacity: 1; transform: translateY(0); }
+  70% { opacity: .48; transform: translateY(10px); }
 }
 .view-switch {
   border-color: transparent;
@@ -584,6 +623,11 @@ svg {
     width: 96vw;
   }
 }
+@media (min-width: 801px) and (max-width: 910px) {
+  .nav-glass a {
+    padding-inline: 9px;
+  }
+}
 @media (max-width: 800px) {
   html {
     scroll-padding-top: 30px;
@@ -615,6 +659,8 @@ svg {
   }
   .nav-glass.open {
     display: grid;
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
     animation: enter 0.28s ease-out;
   }
   .nav-glass::before {
@@ -734,9 +780,6 @@ svg {
   .scroll-link {
     font-size: 0;
     gap: 0;
-  }
-  .scroll-link svg {
-    width: 24px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

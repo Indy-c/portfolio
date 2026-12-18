@@ -60,6 +60,25 @@ export default function Motion() {
         }
       });
 
+      // Follow the section edge so the list still animates on phones without the orbit.
+      gsap.timeline({
+        scrollTrigger: {
+          trigger: "#practices",
+          start: "top 54%",
+          end: "top 5%",
+          scrub: 0.35,
+        },
+      })
+        .from(".practice-orbit", { scale: 0.65, rotation: -36, ease: "power1.out" }, 0)
+        .from(".orbit-rings", { scale: 0.32, ease: "power1.out" }, 0)
+        .from(".practice-item", {
+          y: 35,
+          opacity: 0.15,
+          duration: 0.32,
+          stagger: 0.045,
+          ease: "power1.out",
+        }, 0);
+
       // Unfold the six plates from the same point in the SVG viewBox.
       gsap.from(".layer-illustration g", {
         y: 177,

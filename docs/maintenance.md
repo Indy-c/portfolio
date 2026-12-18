@@ -36,6 +36,8 @@ Copy this object into the `projects` array and replace the example data.
 
 Two to four short steps work well in the architecture diagram. The bio, availability, contact details, team experience and technology layers live in [lib/portfolio.ts](../lib/portfolio.ts). A layer’s `project` field links to a case study by slug.
 
+The seven engineering topics and examples live in [content/practices.ts](../content/practices.ts). The corresponding diagram icons are in [components/practices.tsx](../components/practices.tsx), in the same order.
+
 ## Release checks
 
 Run these commands from the repository root after installing dependencies with `npm ci`.
@@ -47,6 +49,6 @@ npm run build
 npm test
 ```
 
-Playwright reuses an existing server on port 3000. Stop older previews before testing so the suite starts the latest build. The default browser is installed Chrome. For bundled Chromium, run `npx playwright install chromium` and set `PW_CHANNEL=chromium`.
+Playwright starts the production build on port 3100 so the development preview can keep running on port 3000. The default browser is installed Chrome. For bundled Chromium, run `npx playwright install chromium` and set `PW_CHANNEL=chromium`.
 
 Run `npm start` to preview the production build.

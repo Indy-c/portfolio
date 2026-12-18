@@ -16,6 +16,7 @@ export const nav = [
   ["home", "Home"],
   ["about", "About"],
   ["stack", "Stack"],
+  ["practices", "Practices"],
   ["projects", "Projects"],
   ["playground", "Playground"],
 ] as const;

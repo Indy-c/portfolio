@@ -1,0 +1,102 @@
+.practice-layout {
+  margin-top: clamp(34px, 4vw, 66px);
+  display: grid;
+  grid-template-columns: 45% 1fr;
+  align-items: center;
+  gap: 7%;
+}
+.practice-orbit {
+  position: relative;
+  aspect-ratio: 1;
+  background: radial-gradient(closest-side, #2164a85c, #1260ba24 62%, transparent);
+}
+.practice-orbit > svg {
+  width: 100%;
+  display: block;
+}
+.orbit-pointer, .orbit-rings {
+  transform-origin: center;
+}
+.orbit-pointer {
+  transition: transform .65s cubic-bezier(.23, 1, .32, 1);
+  filter: drop-shadow(0 0 5px #61c7ff);
+}
+.practice-core, .practice-orbit button {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid #91ccff61;
+  background: linear-gradient(150deg, #1b3551, #08101b 70%);
+  color: #abd9ff;
+}
+.practice-core {
+  inset: 35%;
+  box-shadow: inset 0 0 22px #52acff4a, 0 0 40px #298dff47;
+  color: #e2f4ff;
+}
+.practice-orbit button {
+  transform: translate(-50%, -50%);
+  width: clamp(44px, 4vw, 64px);
+  aspect-ratio: 1;
+  transition: box-shadow .35s, color .35s;
+}
+.practice-orbit button:hover,
+.practice-orbit button[aria-pressed="true"] {
+  background: linear-gradient(135deg, #fff, #71bbff);
+  color: #07162c;
+  box-shadow: 0 0 25px #429fff9c;
+}
+.practice-item {
+  border-bottom: 1px solid var(--line);
+}
+.practice-item h3 {
+  font-size: clamp(18px, 1.6vw, 26px);
+}
+.practice-item button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 1.7vw, 25px);
+  padding: 19px 0;
+  text-align: left;
+  letter-spacing: -.025em;
+}
+.practice-item button svg {
+  margin-left: auto;
+  transition: transform .35s;
+}
+.practice-item button[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.practice-item button:is(:hover, [aria-expanded="true"]),
+.practice-item button[aria-expanded="true"] .micro {
+  color: var(--ice);
+}
+.practice-detail {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows .38s ease, opacity .25s;
+}
+.practice-detail[aria-hidden="false"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+.practice-detail > div {
+  overflow: hidden;
+}
+.practice-detail p {
+  font-size: clamp(16px, 1.14vw, 19px);
+}
+.practice-detail .skills {
+  margin-block: 16px 24px;
+}
+@media (max-width: 800px) {
+  .practice-layout {
+    display: block;
+  }
+  .practice-orbit {
+    display: none;
+  }
+}

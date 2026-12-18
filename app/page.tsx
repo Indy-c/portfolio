@@ -7,6 +7,7 @@ import { artist, profile } from "@/lib/portfolio";
 import Navigation from "@/components/navigation";
 import { Hero, Contact } from "@/components/hero";
 import Layers from "@/components/layers";
+import Practices from "@/components/practices";
 import Playground from "@/components/playground";
 import ProjectArt from "@/components/project-art";
 import Motion from "@/components/motion";
@@ -47,6 +48,7 @@ export default function Home() {
           </div>
         </section>
         <Layers />
+        <Practices />
         <section className="section wrap" id="projects">
           <span className="section-light" aria-hidden="true" />
           <div data-reveal>
